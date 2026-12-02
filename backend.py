@@ -127,14 +127,19 @@ class GerenciadorExcel:
             wb = app.books.open(self.arquivo)
             sheet = wb.sheets['Dados Gerais']
 
-            for pat, novos_dados in itens_substituir.items():
-                linha = mapa_linhas[pat]
-                sheet.range(f'B{linha}').value = novos_dados[0]
-                sheet.range(f'C{linha}').value = novos_dados[1]
-                sheet.range(f'D{linha}').value = novos_dados[2]
-                sheet.range(f'E{linha}').value = novos_dados[3]
-                sheet.range(f'F{linha}').value = novos_dados[4]
-                sheet.range(f'G{linha}').value = novos_dados[5]
+            for pat_original, novos_dados in itens_substituir.items():
+                linha = mapa_linhas[pat_original]
+
+                c1 = sheet.range(f"A{linha}")
+                c1.number_format = '@'
+                c1.value = novos_dados[0]
+                
+                sheet.range(f'B{linha}').value = novos_dados[1]
+                sheet.range(f'C{linha}').value = novos_dados[2]
+                sheet.range(f'D{linha}').value = novos_dados[3]
+                sheet.range(f'E{linha}').value = novos_dados[4]
+                sheet.range(f'F{linha}').value = novos_dados[5]
+                sheet.range(f'G{linha}').value = novos_dados[6]
 
             wb.save()
             wb.close()

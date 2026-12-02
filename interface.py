@@ -603,7 +603,11 @@ class InterfaceGestaoComputadores:
 
         self.frame_edicao.pack(fill=X, padx=20, pady=10)
 
-        tb.Label(self.frame_edicao, text="Marca:").grid(row=0, column=0, sticky=W, pady=5)
+        tb.Label(self.frame_edicao, text="Novo Patrimônio").grid(row=0, column=0, sticky=W, pady=5)
+        self.entry_subst_novo_pat = tb.Entry(self.frame_edicao, width=25)
+        self.entry_subst_novo_pat.grid(row=0, column=1, pady=5, padx=5)
+
+        tb.Label(self.frame_edicao, text="Marca:").grid(row=0, column=2, sticky=W, pady=5)
         self.combo_subst_marca = tb.Combobox(
             self.frame_edicao, 
             values=self.marcas_validas,
@@ -611,38 +615,38 @@ class InterfaceGestaoComputadores:
             width=23
         )
 
-        self.combo_subst_marca.grid(row=0, column=1, pady=5, padx=5)
+        self.combo_subst_marca.grid(row=0, column=3, pady=5, padx=5)
 
-        tb.Label(self.frame_edicao, text="Armaz.:").grid(row=0, column=2, sticky=W, pady=5)
+        tb.Label(self.frame_edicao, text="Armaz.:").grid(row=1, column=0, sticky=W, pady=5)
         self.entry_subst_arm = tb.Entry(self.frame_edicao, width=25)
-        self.entry_subst_arm.grid(row=0, column=3, pady=5, padx=5)
+        self.entry_subst_arm.grid(row=1, column=1, pady=5, padx=5)
 
-        tb.Label(self.frame_edicao, text="RAM:").grid(row=1, column=0, sticky=W, pady=5)
+        tb.Label(self.frame_edicao, text="RAM:").grid(row=1, column=2, sticky=W, pady=5)
         self.entry_subst_ram = tb.Entry(self.frame_edicao, width=25)
-        self.entry_subst_ram.grid(row=1, column=1, pady=5, padx=5)
+        self.entry_subst_ram.grid(row=1, column=3, pady=5, padx=5)
 
-        tb.Label(self.frame_edicao, text="Servidor:").grid(row=1, column=2, sticky=W, pady=5)
+        tb.Label(self.frame_edicao, text="Servidor:").grid(row=2, column=0, sticky=W, pady=5)
         self.entry_subst_serv = tb.Entry(self.frame_edicao, width=25)
-        self.entry_subst_serv.grid(row=1, column=3, pady=5, padx=5)
+        self.entry_subst_serv.grid(row=2, column=1, pady=5, padx=5)
 
-        tb.Label(self.frame_edicao, text="Usuário:").grid(row=2, column=0, sticky=W, pady=5)
+        tb.Label(self.frame_edicao, text="Usuário:").grid(row=2, column=2, sticky=W, pady=5)
         self.entry_subst_usuario = tb.Entry(self.frame_edicao, width=25)
-        self.entry_subst_usuario.grid(row=2, column=1, pady=5, padx=5)
+        self.entry_subst_usuario.grid(row=2, column=3, pady=5, padx=5)
 
-        tb.Label(self.frame_edicao, text="Monitores:").grid(row=2, column=2, sticky=W, pady=5)
-        self.entry_subst_monitores = tb.Entry(self.frame_edicao, width=25)
-        self.entry_subst_monitores.grid(row=2, column=3, pady=5, padx=5)
+        tb.Label(self.frame_edicao, text="Monitores:").grid(row=3, column=0, sticky=W, pady=5)
+        self.entry_subst_monitores = tb.Entry(self.frame_edicao, width=61)
+        self.entry_subst_monitores.grid(row=3, column=1, columnspan=3, pady=5, padx=5)
 
         tb.Button(
             self.frame_edicao,
             text="Adicionar à Fila de Substituição",
             bootstyle=WARNING,
             command=self.adicionar_item_substituicao
-        ).grid(row=3, column=0, columnspan=4, pady=10)
+        ).grid(row=4, column=0, columnspan=4, pady=10)
 
         frame_lista = tb.Frame(self.container, padding=10)
         frame_lista.pack(fill=BOTH, expand=True)
-        colunas = ("Patrimônio", "Marca", "Armaz.", "RAM", "Servidor", "Usuário", "Monitores")
+        colunas = ("Pat. Atual", "Novo Pat.", "Marca", "Armaz.", "RAM", "Servidor", "Usuário", "Monitores")
         self.tree_subst = tb.Treeview(
             frame_lista,
             columns=colunas,
@@ -653,7 +657,7 @@ class InterfaceGestaoComputadores:
 
         for col in colunas:
             self.tree_subst.heading(col, text=col)
-            self.tree_subst.column(col, width=90, anchor=CENTER)
+            self.tree_subst.column(col, width=85, anchor=CENTER)
         self.tree_subst.pack(fill=BOTH, expand=True)
 
         tb.Button(
@@ -673,6 +677,7 @@ class InterfaceGestaoComputadores:
         dados_originais = self.dados_memoria[pat]
         d_str = [str(d) if d is not None else "" for d in dados_originais]
 
+        self.entry_subst_novo_pat.delete(0, END)
         self.combo_subst_marca.set(d_str[0])
         self.entry_subst_arm.delete(0, END)
         self.entry_subst_arm.insert(0, d_str[1])
@@ -687,13 +692,30 @@ class InterfaceGestaoComputadores:
 
     def adicionar_item_substituicao(self):
         pat = self.entry_subst_pat.get().strip()
-        if not pat or pat not in self.patrimonios_existentes: return
+        if not pat or pat not in self.patrimonios_existentes:
+            messagebox.showwarning("Erro", "Digite um patrimônio existente na planilha.")
+            return
+
+        novo_pat = self.entry_subst_novo_pat.get().strip()
         nova_marca = self.combo_subst_marca.get().strip()
         novo_arm = self.entry_subst_arm.get().strip()
         nova_ram = self.entry_subst_ram.get().strip()
         novo_serv = self.entry_subst_serv.get().strip()
         novo_usr = self.entry_subst_usuario.get().strip()
         novo_mon = self.entry_subst_monitores.get().strip()
+
+        if novo_pat and novo_pat != pat:
+            if len(novo_pat) != 6 or not novo_pat.isdigit():
+                messagebox.showwarning("Erro", "O novo patrimônio deve conter exatamente 6 números.")
+                return
+
+            novos_pats_fila = {dados[0] for chave, dados in self.itens_substituir.items() if chave != pat}
+            if novo_pat in self.patrimonios_existentes or not novo_pat in novos_pats_fila:
+                messagebox.showwarning("Erro", f"O patrimônio '{novo_pat}' já existe na planilha ou na fila.")
+                return
+            final_pat = novo_pat
+        else:
+            final_pat = pat
 
         orig = self.dados_memoria[pat]
         d_orig = [str(d) if d is not None else "" for d in orig]
@@ -707,18 +729,20 @@ class InterfaceGestaoComputadores:
 
         marca_formato = self.marcas_validas_lower.get(final_marca.lower(), final_marca)
 
-        self.itens_substituir[pat] = [marca_formato, final_arm, final_ram, final_serv, final_usr, final_mon]
+        self.itens_substituir[pat] = [final_pat, marca_formato, final_arm, final_ram, final_serv, final_usr, final_mon]
 
+        valores_linha = (pat, final_pat, marca_formato, final_arm, final_ram, final_serv, final_usr, final_mon)
         existe = False
         for child in self.tree_subst.get_children():
             if str(self.tree_subst.item(child)["values"][0]) == pat:
-                self.tree_subst.item(child, values=(pat, marca_formato, final_arm, final_ram, final_serv, final_usr, final_mon))
+                self.tree_subst.item(child, values=valores_linha)
                 existe = True
                 break
         if not existe:
-            self.tree_subst.insert("", END, values=(pat, marca_formato, final_arm, final_ram, final_serv, final_usr, final_mon))
+            self.tree_subst.insert("", END, values=valores_linha)
 
         self.entry_subst_pat.delete(0, END)
+        self.entry_subst_novo_pat.delete(0, END)
         self.combo_subst_marca.set('')
         self.entry_subst_arm.delete(0, END)
         self.entry_subst_ram.delete(0, END)
